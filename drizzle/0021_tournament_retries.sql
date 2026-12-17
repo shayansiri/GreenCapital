@@ -1,0 +1,1 @@
+ALTER TABLE `tournament_entries` ADD `retries_used` integer DEFAULT 0 NOT NULL;

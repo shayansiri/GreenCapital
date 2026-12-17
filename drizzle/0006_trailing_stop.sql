@@ -1,0 +1,1 @@
+ALTER TABLE `positions` ADD `trail_pips` real;

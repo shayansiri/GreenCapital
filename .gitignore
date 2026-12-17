@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# local data
+/data/*.db*
+/storage/
+.env
+.env.*
+!.env.example
+
+.DS_Store
+npm-debug.log*
+
+assets/certificates/.tmp/

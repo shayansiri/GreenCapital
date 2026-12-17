@@ -1,0 +1,1 @@
+ALTER TABLE `tournament_entries` ADD `bonus_order_id` text REFERENCES orders(id);
