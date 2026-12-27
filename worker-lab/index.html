@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worker shutdown lab</title>
+<style>
+*{box-sizing:border-box}
+body{background:#09171b;color:#f3f7f4;font:18px Arial,sans-serif;margin:0}
+main{max-width:1200px;margin:auto;padding:28px 68px}
+header,footer,.controls,.line{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header,small,.axis,footer{font:600 14px monospace;letter-spacing:1px;color:#a6bbbb}
+header span:first-child{color:#76f4c3;display:flex;align-items:center;gap:14px}
+i{width:28px;height:24px;display:block;background:linear-gradient(90deg,#76f4c3 24%,transparent 24% 38%,#76f4c3 38% 62%,transparent 62% 76%,#76f4c3 76%);clip-path:polygon(0 60%,38% 60%,38% 32%,76% 32%,76% 0,100% 0,100% 100%,0 100%)}
+h1{font-size:clamp(36px,5.15vw,64px);letter-spacing:-.055em;margin:32px 0 12px;line-height:1.04}
+p{color:#b6cccc;margin:0;line-height:1.45;font-size:21px}
+section{background:#10262b;border:1px solid #294248;border-radius:20px;padding:32px 36px;margin:24px 0 24px}
+.line{margin:20px 0;font-weight:600}
+.line b{font:600 17px monospace;color:#72efbb}
+.line:first-child{margin-top:0}
+.line:first-child b{color:#ffc17d}
+.track{background:#203a40;height:20px;border-radius:5px;overflow:hidden;display:flex}
+.track div{background:#77eabb}
+#timer{background:#ffb575;width:80%}
+#over{background:repeating-linear-gradient(-45deg,#ffb575 0 4px,#75492d 4px 8px)}
+.axis{display:flex;justify-content:space-between;margin:16px 0 26px}
+footer{border-top:1px solid #324b50;padding-top:24px;letter-spacing:0}
+strong{color:#ffbf7d;font:700 24px Arial}
+input{accent-color:#77eabb;width:100%;cursor:pointer}
+button{border:1px solid #517076;border-radius:30px;background:none;color:#d7edeb;padding:12px 20px;font:600 16px Arial;white-space:nowrap;cursor:pointer}
+button:hover{background:#193d3f}
+label{white-space:nowrap}
+@media(max-width:720px){main{padding:26px 20px}section{padding:24px 17px}.controls,footer{flex-wrap:wrap}header,small,.axis{font-size:11px}p{font-size:18px}.line{font-size:16px}strong{font-size:20px}h1{margin-top:36px}}
+</style>
+<main>
+<header><span><i></i>WORKER LAB</span><span>SYNTHETIC REPLAY</span></header>
+<h1>When can a worker stop</h1>
+<p>A request can finish while a background job is still writing</p>
+<section>
+<div class="line">Shutdown timer<b>20 seconds</b></div>
+<div class="track"><div id="timer"></div></div>
+<div class="line">Background job<b id="duration"></b></div>
+<div class="track"><div id="work"></div><div id="over"></div></div>
+<div class="axis"><span>0s</span><span>5s</span><span>10s</span><span>15s</span><span>20s</span><span>25s</span></div>
+<footer aria-live="polite"><strong id="result"></strong><span id="decision"></span></footer>
+</section>
+<div class="controls"><label for="seconds">Job duration</label><input id="seconds" type="range" min="1" max="25" value="22"><button id="reset">Reset to 22 seconds</button></div>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const seconds = byId('seconds')
+function render() {
+  const job = Number(seconds.value)
+  const gap = job - 20
+  byId('duration').textContent = job + (job === 1 ? ' second' : ' seconds')
+  byId('work').style.width = Math.min(job,20) * 4 + '%'
+  byId('over').style.width = Math.max(gap,0) * 4 + '%'
+  const unit = Math.abs(gap) === 1 ? ' second' : ' seconds'
+  const result = byId('result')
+  result.textContent = gap > 0 ? gap + unit + ' left on the job' : gap < 0 ? 'Job finishes ' + -gap + unit + ' early' : 'Both events land together'
+  result.style.color = gap < 0 ? '#77eabb' : '#ffbf7d'
+  byId('decision').textContent = gap >= 0 ? 'Wait for a completion signal' : 'Job completion comes first'
+}
+seconds.oninput = render
+byId('reset').onclick = () => {seconds.value = 22; render()}
+render()
+</script>
+</html>
