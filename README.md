@@ -30,6 +30,20 @@ If the transfer shows up after cancellation the app records it for review instea
 
 The tests also send the same payment notice twice and check that the trader gets one account
 
+## What happens during a restart
+
+In a five minute load test we ramped up to 2000 simulated accounts
+
+That count tells us how many accounts joined the test but not how many trades could finish at once
+
+In a separate test with eight simulated workers the shutdown timer ran out after 20 seconds
+
+A background job still had two seconds of work left
+
+The test intercepted the forced stop so we could see when the write finished
+
+[Try the timing demo](worker-lab/README.md)
+
 ## Run it locally
 
 Use Node 22 or 24 with npm and OpenSSL in a Bash shell
